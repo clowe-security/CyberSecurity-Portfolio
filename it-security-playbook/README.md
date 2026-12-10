@@ -134,4 +134,4 @@ Service management principles run through the playbook: Service Value Chain mapp
 ## Full Lab Documentation
 
 📄 [LAB_BOOK.md](./LAB_BOOK.md) – View the full playbook directly on GitHub, with lab screenshots, findings, and NIST alignment tables.
-📄 [IT_Playbook.docx](./IT_Playbook.docx) – Original Word document, for download.
+
