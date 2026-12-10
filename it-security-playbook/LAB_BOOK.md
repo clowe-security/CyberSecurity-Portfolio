@@ -277,7 +277,7 @@ GPG implements the OpenPGP standard for asymmetric encryption. A key pair was ge
 
 ![](media/image16.png)
 
-*Figure 5.2 – RSA 3072-bit key pair generated for Cameron Lowe (camdlowe@gmail.com). Public and private keys created and signed. Key expires 2028-04-13. Revocation certificate stored.*
+*Figure 5.2 – RSA 3072-bit key pair generated for Cameron Lowe (xxxxxx@gmail.com). Public and private keys created and signed. Key expires 2028-04-13. Revocation certificate stored.*
 
 ## Step 3 – Test File Creation
 
@@ -288,7 +288,7 @@ GPG implements the OpenPGP standard for asymmetric encryption. A key pair was ge
 ## Step 4 – File Encryption
 
 ```
-gpg --output sensitive.gpg --encrypt --recipient camdlowe@gmail.com sensitive.txt
+gpg --output sensitive.gpg --encrypt --recipient xxxxxx@gmail.com sensitive.txt
 
 Result: sensitive.gpg created
 Trust model: PGP | Depth: 0 | Valid keys: 1
@@ -297,7 +297,7 @@ Next trustdb check: 2028-04-13
 
 ![](media/image18.png)
 
-*Figure 5.4 – Encryption successful: sensitive.txt encrypted to sensitive.gpg using the RSA public key for camdlowe@gmail.com. Trust database verified.*
+*Figure 5.4 – Encryption successful: sensitive.txt encrypted to sensitive.gpg using the RSA public key for xxxxxx@gmail.com. Trust database verified.*
 
 ## Step 5 – Verification and Decryption
 
