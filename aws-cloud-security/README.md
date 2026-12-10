@@ -4,7 +4,7 @@
 
 This lab covers the design, build, and validation of a secure AWS environment, done in two rounds: an initial build through the AWS Management Console, then a scripted rebuild with the AWS CLI after the original account was closed when its Free Tier credits ran out. The current environment reflects the CLI rebuild described in the full lab book below.
 
-Rebuilding as code instead of re-clicking through the console was a deliberate choice. It produces a reusable, reproducible build process and demonstrates the ability to stand up cloud security infrastructure programmatically, a skill increasingly expected even at entry-level GRC and SOC Analyst roles. The lab covers the full lifecycle: infrastructure design, control implementation, threat modeling, monitoring, and validation, using AWS-native services aligned to NIST and CIS frameworks.
+Scripting the rebuild with the AWS CLI made it reproducible instead of a one-off console build. The lab covers infrastructure design, control implementation, threat modeling, monitoring, and validation, aligned to NIST and CIS frameworks.
 
 ---
 
@@ -95,7 +95,7 @@ Both alarms were validated through controlled testing: a root login test and an 
 
 | Framework | Control | Coverage |
 |---|---|---|
-| NIST CSF | Identify, Protect, Detect, Respond | 
+| NIST CSF | Identify, Protect, Detect, Respond | Functions addressed across phases |
 | NIST SP 800-53 | AC-2, AC-6, AU-2, AU-6, CA-7, IR-4, RA-3, SC-7, SI-4 | Specific controls mapped per phase |
 | CIS AWS Benchmark | MFA on root, CloudTrail multi-region, least-privilege IAM | Core foundational controls implemented |
 
@@ -116,6 +116,3 @@ Both alarms were validated through controlled testing: a root login test and an 
 📄 [AWS_Cloud_Security_Lab_Book.docx](./AWS_Cloud_Security_Lab_Book.docx) – Original Word document, for download.
 
 
-## Full Lab Documentation
-
-📄 [AWS_Cloud_Security_Lab_Book.docx](./AWS_Cloud_Security_Lab_Book.docx) — Complete lab book with phase-by-phase documentation, infrastructure IDs, metric filter patterns, risk register, threat model, and analyst notes
