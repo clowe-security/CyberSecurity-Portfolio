@@ -2,7 +2,7 @@
 
 ## Overview
 
-> **Status:** The original lab ran on local hardware and is documented below. I am currently rebuilding it on AWS (Windows Server on EC2). This page will be updated as the rebuild progresses.
+> **Status:** Original build completed and validated on local hardware. Not currently running.
 
 Built a home SIEM using Splunk Enterprise 10.2.1 on a Windows Server 2022 Active Directory domain controller. Ingested real Windows Security event logs and built three detection rules mapped to MITRE ATT&CK techniques, then validated the pipeline end to end through live triggered alerts.
 
