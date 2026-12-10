@@ -13,15 +13,15 @@ Rebuilding as code was a deliberate choice. It's reproducible, and it demonstrat
 | Resource | Identifier |
 |---|---|
 | AWS Region | us-west-2 (Oregon) |
-| VPC ID | vpc-06e1a3e8267ec9477 (Lab-VPC, 10.0.0.0/16) |
-| Public Subnet | subnet-0f127eb233c5d6a35 (10.0.1.0/24, us-west-2a) |
-| Private Subnet | subnet-0dec64aed1d1dbb8d (10.0.2.0/24, us-west-2a) |
-| Internet Gateway | igw-023a2414a2be8c93f (Lab-IGW) |
-| Public Route Table | rtb-053a33eeb5c7e6c79 (Public-RT) |
-| Security Group | sg-0b5ddd68e9c3c1ff2 (Lab-SG) |
-| EC2 Instance | i-0535cb84f33d52162 (Lab-EC2, t3.micro, Amazon Linux 2023) |
+| VPC ID | vpc-xxxxxx (Lab-VPC, 10.0.0.0/16) |
+| Public Subnet | subnet-xxxxxxx (10.0.1.0/24, us-west-2a) |
+| Private Subnet | subnet-xxxxxx (10.0.2.0/24, us-west-2a) |
+| Internet Gateway | igw-xxxxxx (Lab-IGW) |
+| Public Route Table | rtb-xxxxxx (Public-RT) |
+| Security Group | sg-xxxxxxx (Lab-SG) |
+| EC2 Instance | i-xxxxxxx (Lab-EC2, t3.micro, Amazon Linux 2023) |
 | CloudTrail Trail | aws-cloudtrail-lab (multi-region) |
-| CloudTrail S3 Bucket | cameron-lab-cloudtrail-logs-371442978944 |
+| CloudTrail S3 Bucket | cameron-lab-cloudtrail-logs-xxxxxx |
 | CloudWatch Log Group | /aws/cloudtrail/lab-trail |
 | IAM Service Role | CloudTrail-CloudWatch-Role |
 | SNS Topic | Lab-Security-Alerts |
@@ -34,23 +34,23 @@ Goal: a segmented VPC with public and private subnets, an Internet Gateway, and 
 aws ec2 create-vpc --cidr-block 10.0.0.0/16 \
 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=Lab-VPC}]'
 
-aws ec2 create-subnet --vpc-id vpc-06e1a3e8267ec9477 --cidr-block 10.0.1.0/24 \
+aws ec2 create-subnet --vpc-id vpc-xxxxxxx --cidr-block 10.0.1.0/24 \
 --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=Public-Subnet}]'
 
-aws ec2 create-subnet --vpc-id vpc-06e1a3e8267ec9477 --cidr-block 10.0.2.0/24 \
+aws ec2 create-subnet --vpc-id vpc-xxxxxxx --cidr-block 10.0.2.0/24 \
 --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=Private-Subnet}]'
 
 aws ec2 create-internet-gateway \
 --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=Lab-IGW}]'
-aws ec2 attach-internet-gateway --internet-gateway-id igw-023a2414a2be8c93f \
---vpc-id vpc-06e1a3e8267ec9477
+aws ec2 attach-internet-gateway --internet-gateway-id igw-xxxxxx \
+--vpc-id vpc-xxxxxxx
 
-aws ec2 create-route-table --vpc-id vpc-06e1a3e8267ec9477 \
+aws ec2 create-route-table --vpc-id vpc-xxxxxx \
 --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=Public-RT}]'
 aws ec2 create-route --route-table-id rtb-053a33eeb5c7e6c79 \
---destination-cidr-block 0.0.0.0/0 --gateway-id igw-023a2414a2be8c93f
-aws ec2 associate-route-table --route-table-id rtb-053a33eeb5c7e6c79 \
---subnet-id subnet-0f127eb233c5d6a35
+--destination-cidr-block 0.0.0.0/0 --gateway-id igw-xxxxxx
+aws ec2 associate-route-table --route-table-id rtb-xxxxxx \
+--subnet-id subnet-xxxxxx
 ```
 
 A subnet is public or private only because of the route table attached to it. The private subnet stayed on the VPC's default route table, with no route to the Internet Gateway. The public subnet got its own route table with an explicit 0.0.0.0/0 route to the IGW.
@@ -69,9 +69,9 @@ Goal: restrict inbound access to the EC2 instance to a single trusted source IP,
 
 ```
 aws ec2 create-security-group --group-name Lab-SG \
---description "Lab security group - SSH restricted" --vpc-id vpc-06e1a3e8267ec9477
+--description "Lab security group - SSH restricted" --vpc-id vpc-xxxxxx
 
-aws ec2 authorize-security-group-ingress --group-id sg-0b5ddd68e9c3c1ff2 \
+aws ec2 authorize-security-group-ingress --group-id sg-xxxxxx \
 --protocol tcp --port 22 --cidr xxx.x.xxx.xx/32
 ```
 
@@ -95,11 +95,11 @@ aws ec2 create-key-pair --key-name Lab-Key --query 'KeyMaterial' --output text \
 chmod 400 ~/.ssh/Lab-Key.pem
 
 aws ec2 run-instances \
---image-id ami-0f6de954b71901fb8 \
+--image-id ami-xxxxxx \
 --instance-type t3.micro \
 --key-name Lab-Key \
---security-group-ids sg-0b5ddd68e9c3c1ff2 \
---subnet-id subnet-0f127eb233c5d6a35 \
+--security-group-ids sg-xxxxxxx \
+--subnet-id subnet-xxxxxx \
 --associate-public-ip-address \
 --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=Lab-EC2}]'
 ```
@@ -115,14 +115,14 @@ Resolving the AMI ID through SSM Parameter Store instead of hardcoding it keeps 
 Goal: full account-level audit logging across all regions, writing to both S3 for durable storage and CloudWatch Logs for real-time alerting.
 
 ```
-aws s3api create-bucket --bucket cameron-lab-cloudtrail-logs-371442978944 \
+aws s3api create-bucket --bucket cameron-lab-cloudtrail-logs-xxxxxx \
 --region us-west-2 --create-bucket-configuration LocationConstraint=us-west-2
 
-aws s3api put-bucket-policy --bucket cameron-lab-cloudtrail-logs-371442978944 \
+aws s3api put-bucket-policy --bucket cameron-lab-cloudtrail-logs-xxxxxx \
 --policy file://cloudtrail-policy.json
 
 aws cloudtrail create-trail --name aws-cloudtrail-lab \
---s3-bucket-name cameron-lab-cloudtrail-logs-371442978944 --is-multi-region-trail
+--s3-bucket-name cameron-lab-cloudtrail-logs-xxxxxx --is-multi-region-trail
 aws cloudtrail start-logging --name aws-cloudtrail-lab
 ```
 
@@ -151,14 +151,14 @@ aws iam put-role-policy --role-name CloudTrail-CloudWatch-Role \
 --policy-document file://cloudtrail-cwl-permissions.json
 
 aws cloudtrail update-trail --name aws-cloudtrail-lab \
---cloud-watch-logs-log-group-arn "arn:aws:logs:us-west-2:371442978944:log-group:/aws/cloudtrail/lab-trail:*" \
---cloud-watch-logs-role-arn "arn:aws:iam::371442978944:role/CloudTrail-CloudWatch-Role"
+--cloud-watch-logs-log-group-arn "arn:aws:logs:us-west-2:xxxxxx:log-group:/aws/cloudtrail/lab-trail:*" \
+--cloud-watch-logs-role-arn "arn:aws:iam::xxxxxx:role/CloudTrail-CloudWatch-Role"
 ```
 
 **SNS notification topic:**
 ```
 aws sns create-topic --name Lab-Security-Alerts
-aws sns subscribe --topic-arn arn:aws:sns:us-west-2:371442978944:Lab-Security-Alerts \
+aws sns subscribe --topic-arn arn:aws:sns:us-west-2:xxxxxx:Lab-Security-Alerts \
 --protocol email --notification-endpoint camdlowe@gmail.com
 ```
 
@@ -173,7 +173,7 @@ aws cloudwatch put-metric-alarm --alarm-name RootLoginAlarm \
 --metric-name RootLoginCount --namespace LabSecurityMetrics \
 --statistic Sum --period 300 --threshold 1 \
 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 \
---alarm-actions arn:aws:sns:us-west-2:371442978944:Lab-Security-Alerts \
+--alarm-actions arn:aws:sns:us-west-2:xxxxxx:Lab-Security-Alerts \
 --treat-missing-data notBreaching
 ```
 
@@ -188,7 +188,7 @@ aws cloudwatch put-metric-alarm --alarm-name IAMChangeAlarm \
 --metric-name IAMChangeCount --namespace LabSecurityMetrics \
 --statistic Sum --period 300 --threshold 1 \
 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 \
---alarm-actions arn:aws:sns:us-west-2:371442978944:Lab-Security-Alerts \
+--alarm-actions arn:aws:sns:us-west-2:xxxxxx:Lab-Security-Alerts \
 --treat-missing-data notBreaching
 ```
 
@@ -246,10 +246,10 @@ Goal: restrict inbound access to the EC2 instance to a single trusted source IP,
 
 ```
 aws ec2 create-security-group --group-name Lab-SG \
---description "Lab security group - SSH restricted" --vpc-id vpc-06e1a3e8267ec9477
+--description "Lab security group - SSH restricted" --vpc-id vpc-xxxxxx
 
-aws ec2 authorize-security-group-ingress --group-id sg-0b5ddd68e9c3c1ff2 \
---protocol tcp --port 22 --cidr 203.0.113.10/32
+aws ec2 authorize-security-group-ingress --group-id sg-xxxxxx \
+--protocol tcp --port 22 --cidr 0.0.0.0/32
 ```
 
 The /32 suffix scopes the rule to one host address instead of a range, which is what least-privilege network access actually looks like.
@@ -270,11 +270,11 @@ aws ec2 create-key-pair --key-name Lab-Key --query 'KeyMaterial' --output text \
 chmod 400 ~/.ssh/Lab-Key.pem
 
 aws ec2 run-instances \
---image-id ami-0f6de954b71901fb8 \
+--image-id ami-xxxxxx \
 --instance-type t3.micro \
 --key-name Lab-Key \
---security-group-ids sg-0b5ddd68e9c3c1ff2 \
---subnet-id subnet-0f127eb233c5d6a35 \
+--security-group-ids sg-xxxxxx \
+--subnet-id subnet-xxxxxx \
 --associate-public-ip-address \
 --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=Lab-EC2}]'
 ```
@@ -288,14 +288,14 @@ Resolving the AMI ID through SSM Parameter Store instead of hardcoding it keeps 
 Goal: full account-level audit logging across all regions, writing to both S3 for durable storage and CloudWatch Logs for real-time alerting.
 
 ```
-aws s3api create-bucket --bucket cameron-lab-cloudtrail-logs-371442978944 \
+aws s3api create-bucket --bucket cameron-lab-cloudtrail-logs-xxxxxx \
 --region us-west-2 --create-bucket-configuration LocationConstraint=us-west-2
 
-aws s3api put-bucket-policy --bucket cameron-lab-cloudtrail-logs-371442978944 \
+aws s3api put-bucket-policy --bucket cameron-lab-cloudtrail-logs-xxxxxx \
 --policy file://cloudtrail-policy.json
 
 aws cloudtrail create-trail --name aws-cloudtrail-lab \
---s3-bucket-name cameron-lab-cloudtrail-logs-371442978944 --is-multi-region-trail
+--s3-bucket-name cameron-lab-cloudtrail-logs-xxxxxx --is-multi-region-trail
 aws cloudtrail start-logging --name aws-cloudtrail-lab
 ```
 
@@ -322,15 +322,15 @@ aws iam put-role-policy --role-name CloudTrail-CloudWatch-Role \
 --policy-document file://cloudtrail-cwl-permissions.json
 
 aws cloudtrail update-trail --name aws-cloudtrail-lab \
---cloud-watch-logs-log-group-arn "arn:aws:logs:us-west-2:371442978944:log-group:/aws/cloudtrail/lab-trail:*" \
---cloud-watch-logs-role-arn "arn:aws:iam::371442978944:role/CloudTrail-CloudWatch-Role"
+--cloud-watch-logs-log-group-arn "arn:aws:logs:us-west-2:xxxxxx:log-group:/aws/cloudtrail/lab-trail:*" \
+--cloud-watch-logs-role-arn "arn:aws:iam::xxxxxx:role/CloudTrail-CloudWatch-Role"
 ```
 
 **SNS notification topic:**
 ```
 aws sns create-topic --name Lab-Security-Alerts
-aws sns subscribe --topic-arn arn:aws:sns:us-west-2:371442978944:Lab-Security-Alerts \
---protocol email --notification-endpoint camdlowe@gmail.com
+aws sns subscribe --topic-arn arn:aws:sns:us-west-2:xxxxxx:Lab-Security-Alerts \
+--protocol email --notification-endpoint xxxxxx@gmail.com
 ```
 
 **Detection 1 — Root Account Login**
@@ -344,7 +344,7 @@ aws cloudwatch put-metric-alarm --alarm-name RootLoginAlarm \
 --metric-name RootLoginCount --namespace LabSecurityMetrics \
 --statistic Sum --period 300 --threshold 1 \
 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 \
---alarm-actions arn:aws:sns:us-west-2:371442978944:Lab-Security-Alerts \
+--alarm-actions arn:aws:sns:us-west-2:xxxxxx:Lab-Security-Alerts \
 --treat-missing-data notBreaching
 ```
 
@@ -359,7 +359,7 @@ aws cloudwatch put-metric-alarm --alarm-name IAMChangeAlarm \
 --metric-name IAMChangeCount --namespace LabSecurityMetrics \
 --statistic Sum --period 300 --threshold 1 \
 --comparison-operator GreaterThanOrEqualToThreshold --evaluation-periods 1 \
---alarm-actions arn:aws:sns:us-west-2:371442978944:Lab-Security-Alerts \
+--alarm-actions arn:aws:sns:us-west-2:xxxxxx:Lab-Security-Alerts \
 --treat-missing-data notBreaching
 ```
 
