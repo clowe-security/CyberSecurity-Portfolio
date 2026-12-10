@@ -232,7 +232,7 @@ The disposable `test-validation-user` and its attached policy were deleted after
 
 ## Final Assessment
 
-This lab covers the full lifecycle of cloud security engineering: network design, least-privilege access control, compute deployment, account-wide audit logging, detection engineering, and validated alerting, rebuilt as Infrastructure-as-Code after the original console-built environment was lost to account closure.
+This lab covers the full lifecycle of cloud security engineering: network design, least-privilege access control, compute deployment, account-wide audit logging, detection engineering, and validated alerting, rebuilt with AWS CLI after the original console-built environment was lost to account closure.
 
 **The AWS Cloud Security Lab is complete. Every phase was executed through the AWS CLI, and both detections (root account login, IAM privilege change) were independently triggered and confirmed through CloudWatch alarm history and SNS email delivery.**
 
