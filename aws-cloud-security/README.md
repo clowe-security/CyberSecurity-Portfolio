@@ -113,6 +113,6 @@ Both alarms were validated through controlled testing: a root login test and an 
 ## Full Lab Documentation
 
 📄 [LAB_BOOK.md](./LAB_BOOK.md) – View the full lab book directly on GitHub, with phase-by-phase commands, screenshots, the risk register, and analyst notes.
-📄 [AWS_Cloud_Security_Lab_Book.docx](./AWS_Cloud_Security_Lab_Book.docx) – Original Word document, for download.
+
 
 
