@@ -133,70 +133,7 @@ Both alarms were validated through controlled testing: a root login test and an 
 
 📄 [LAB_BOOK.md](./LAB_BOOK.md) – View the full lab book directly on GitHub, with phase-by-phase commands, screenshots, the risk register, and analyst notes.
 📄 [AWS_Cloud_Security_Lab_Book.docx](./AWS_Cloud_Security_Lab_Book.docx) – Original Word document, for download.
-- EC2 instance with security group restricting SSH to analyst IP /32
-- Key-based authentication enforced
 
-### Phase 2A – Control Mapping & Threat Modeling
-Five threat scenarios evaluated: credential compromise, unauthorized SSH access, internet scanning, lateral movement, and undetected malicious API activity. Risk register produced with likelihood, impact, existing controls, and mitigations.
-
-### Phase 2B – Logging & Detection Analysis
-CloudTrail identified as primary logging source. Host-level logging gap documented with remediation plan (CloudWatch Unified Agent).
-
-### Phase 3 – Monitoring Design
-Detection strategy designed around two high-impact, low-noise use cases:
-- Root account console login
-- IAM privilege escalation (policy attachment/modification)
-
-### Phase 4 – Alert Implementation
-
-**Root Login Detection:**
-```json
-{ ($.eventName = "ConsoleLogin") && ($.userIdentity.type = "Root") }
-```
-Alarm: `Root-Login-Detected` | Threshold: ≥ 1 within 5 min | Action: SNS email
-
-**IAM Privilege Change Detection:**
-```json
-{ ($.eventName = "AttachUserPolicy") || ($.eventName = "PutUserPolicy") ||
-  ($.eventName = "CreatePolicyVersion") || ($.eventName = "AttachRolePolicy") }
-```
-Alarm: `IAM-Privilege-Change-Detected` | Threshold: ≥ 1 within 5 min | Action: SNS email
-
-### Phase 5 – Validation & Testing
-Both alarms validated through controlled testing. Root login test and IAM policy attachment test both triggered SNS email delivery. Alert noise reduced by disabling CloudTrail log-delivery SNS notifications — separating informational from actionable alerts.
-
----
-
-## Risk Register
-
-| ID | Threat | Likelihood | Impact | Existing Control | Mitigation |
-|---|---|---|---|---|---|
-| R1 | Credential compromise | Low | Critical | MFA + IAM separation | Monitor all login activity |
-| R2 | Unauthorized SSH | Low | High | Security group /32 | Migrate to SSM Session Manager |
-| R3 | Internet scanning | Low | Medium | Minimal open ports | Maintain least privilege |
-| R4 | Lateral movement | Low | High | Subnet segmentation | Deploy NACLs |
-| R5 | Undetected API activity | Medium | High | CloudTrail logging | CloudWatch alerting |
-
----
-
-## Framework Alignment
-
-| Framework | Control | Coverage |
-|---|---|---|
-| NIST CSF | Identify, Protect, Detect, Respond | All five functions addressed across phases |
-| NIST SP 800-53 | AC-2, AC-6, AU-2, AU-6, CA-7, IR-4, RA-3, SC-7, SI-4 | Specific controls mapped per phase |
-| CIS AWS Benchmark | MFA on root, CloudTrail multi-region, least-privilege IAM | Core foundational controls implemented |
-
----
-
-## Key Lessons Learned
-
-- CloudTrail Event History has up to 15-minute latency — use CloudWatch Logs for real-time detection
-- AWS timestamps are UTC — document timezone offset in all incident timelines
-- Separate CloudTrail log-delivery SNS notifications from security alert SNS to prevent inbox flooding
-- Always validate detection capability through deliberate controlled tests before considering a control production-ready
-
----
 
 ## Full Lab Documentation
 
