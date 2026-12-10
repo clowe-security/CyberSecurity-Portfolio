@@ -3,7 +3,9 @@
 Army veteran working in corporate security at a satellite broadband company, moving into detection and security engineering. I build security tooling in Python and AWS, test it until it breaks, and write up what failed and how I fixed it.
 
 **Target roles:** Security Engineer, Detection Engineer, SOC Analyst, Cloud Security
+
 **Location:** Puget Sound, WA
+
 **Contact:** [LinkedIn](https://linkedin.com/in/cameron-lowe-cyber) | cameron.d.lowe2@gmail.com
 
 ---
