@@ -33,7 +33,11 @@ B.S. Cybersecurity and Information Assurance, Western Governors University, Dece
 ## Skills
 
 **Languages:** Python, SPL, Bash, PowerShell (basic)
+
 **Cloud:** AWS (IAM, EC2, VPC, CloudTrail, CloudWatch, SNS, CLI)
+
 **Security tools:** Splunk, Nmap, Wireshark, GPG, Kali Linux
+
 **Platforms:** Windows Server 2022, Active Directory, Linux, macOS
+
 **Frameworks:** NIST SP 800-53, NIST CSF, MITRE ATT&CK, CIS AWS Benchmark
