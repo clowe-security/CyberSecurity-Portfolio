@@ -124,7 +124,7 @@ Service management principles run through the playbook: Service Value Chain mapp
 
 | Framework | Role |
 |---|---|
-| NIST CSF | Security risk management across all five functions |
+| NIST CSF | Security risk management across Identify, Protect, Detect, Respond, and Recover |
 | NIST SP 800-53 | Specific control references per lab |
 | ITIL 4 | Service management and governance structure |
 | CompTIA A+ / Network+ / Security+ | Technical execution competencies |
