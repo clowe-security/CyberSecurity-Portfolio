@@ -1,50 +1,37 @@
-# Cameron Lowe – Cybersecurity Portfolio
+# Cameron Lowe | Security Engineering Portfolio
 
-## About Me
+Army veteran working in corporate security at a satellite broadband company, moving into detection and security engineering. I build security tooling in Python and AWS, test it until it breaks, and write up what failed and how I fixed it.
 
-Cybersecurity professional transitioning into enterprise IT and security roles with a background that spans six years of U.S. Army HR operations, four years of civilian HR, and two years of physical security at Amazon Kuiper. Currently completing a B.S. in Cybersecurity and Information Assurance while building hands-on technical skills through home lab projects aligned to real-world SOC, IAM, and cloud security practices.
+**Target roles:** Security Engineer, Detection Engineer, SOC Analyst, Cloud Security
+**Location:** Puget Sound, WA
+**Contact:** [LinkedIn](https://linkedin.com/in/cameron-lowe-cyber) | cameron.d.lowe2@gmail.com
 
-My background gives me something most entry-level candidates don't have — I understand how organizations operate, how to communicate risk to non-technical stakeholders, and how to work within structured processes under pressure. I'm building the technical depth to match.
+---
+
+## Projects
+
+| Project | What it does | Stack | Status |
+|---|---|---|---|
+| [GRC Triage](https://github.com/clowe-security/grc-triage) | Triages compliance concerns with an LLM, enforces routing rules in code, requires human approval, and logs every decision. Evaluated against 13 labeled cases with zero unsafe closeouts on the final version. | Python, Claude API, NIST SP 800-53 | Complete |
+| [AWS Cloud Security Lab](aws-cloud-security) | Segmented VPC built with the AWS CLI, with CloudTrail feeding CloudWatch alarms that email on root console logins and IAM privilege changes. Both detections validated with controlled tests. | AWS VPC, EC2, IAM, CloudTrail, CloudWatch, SNS, AWS CLI | Complete |
+| [SIEM Home Lab](siem-home-lab) | Splunk on an Active Directory domain controller with three detections mapped to MITRE ATT&CK: brute force (T1110), account creation (T1136) and privileged group changes (T1098). Brute force alert validated with live triggered events. | Splunk, SPL, Windows Server 2022, Active Directory | Complete |
+| [Security Scripts](https://github.com/clowe-security/security-scripts) | Python SSH brute-force login detector that parses auth logs, with unit tests. | Python | Complete |
+| [IT and Security Operations Playbook](it-security-playbook) | Seven labs on an AD domain: Nmap exposure scanning, Wireshark traffic analysis, AD and Group Policy IAM, GPG encryption, a ransomware tabletop on the NIST 800-61 lifecycle, and a risk register. | Nmap, Wireshark, GPG, Active Directory, Kali Linux | Complete |
 
 ---
 
 ## Certifications
 
-| Certification | Issuer | Status |
-|---|---|---|
-| CompTIA A+ | CompTIA | ✅ Earned |
-| CompTIA Network+ | CompTIA | ✅ Earned |
-| CompTIA Security+ | CompTIA | ✅ Earned |
-| ITIL 4 Foundation | PeopleCert | ✅ Earned |
-| CompTIA Project+ | CompTIA | ✅ Earned |
-| Linux Essentials | LPI | ✅ Earned |
-| CompTIA CySA+ | CompTIA | ✅ Earned |
-| CompTIA PenTest+ | CompTIA | 🔄 In Progress |
+CompTIA CySA+, PenTest+, Security+, Network+, A+, Project+ | ITIL 4 Foundation | LPI Linux Essentials
 
----
+## Education
 
-## Portfolio Projects
+B.S. Cybersecurity and Information Assurance, Western Governors University, December 2026
 
-| Project | Tools | Focus Area | Status |
-|---|---|---|---|
-| [SIEM Home Lab](./siem-home-lab/) | Splunk Enterprise, Windows Server 2022, Active Directory | Threat detection, alert engineering, SOC operations | 🔧 Rebuilding on AWS |
-| [AWS Cloud Security Lab](./aws-cloud-security/) | AWS VPC, EC2, IAM, CloudTrail, CloudWatch, SNS | Cloud security, monitoring, incident detection | ✅ Complete |
-| [IT & Security Operations Playbook](./it-security-playbook/) | Nmap, Wireshark, GPG, Active Directory, Windows Recovery | IT operations, IAM, network analysis, incident response | ✅ Complete |
-| [GRC Triage](https://github.com/clowe-security/grc-triage) | Python, Anthropic Claude API, NIST SP 800-53 | GRC, LLM-assisted compliance triage, code-enforced guardrails, audit logging | ✅ Complete |
----
+## Skills
 
-## Technical Skills
-
-**Security Tools:** Splunk, Nmap, Wireshark, GPG, AWS CloudTrail, CloudWatch  
-**Platforms:** Windows Server 2022, Active Directory, AWS (VPC, EC2, IAM, SNS), Kali Linux  
-**Concepts:** SIEM, IAM, RBAC, Vulnerability Assessment, Incident Response, Cloud Security, GRC  
-**Frameworks:** NIST CSF, NIST SP 800-53, MITRE ATT&CK, ITIL 4, CIS AWS Benchmark  
-**Languages:** SPL (Splunk), Bash, PowerShell (basic)
-
----
-
-## Contact
-
-💼 [linkedin.com/in/cameron-lowe-cyber](https://linkedin.com/in/cameron-lowe-cyber)
-📧 Available on request  
-🎓 B.S. Cybersecurity and Information Assurance – In Progress  
+**Languages:** Python, SPL, Bash, PowerShell (basic)
+**Cloud:** AWS (IAM, EC2, VPC, CloudTrail, CloudWatch, SNS, CLI)
+**Security tools:** Splunk, Nmap, Wireshark, GPG, Kali Linux
+**Platforms:** Windows Server 2022, Active Directory, Linux, macOS
+**Frameworks:** NIST SP 800-53, NIST CSF, MITRE ATT&CK, CIS AWS Benchmark
