@@ -103,4 +103,4 @@ Covers additions to security-enabled global (4728), local (4732), and universal 
 ## Full Lab Documentation
 
 📄 [LAB_BOOK.md](./LAB_BOOK.md) – View the full lab book directly on GitHub, with SPL queries, event analysis, and MITRE/NIST mappings.
-📄 [SIEM_Home_Lab_Book.docx](./SIEM_Home_Lab_Book.docx) – Original Word document, for download.
+
