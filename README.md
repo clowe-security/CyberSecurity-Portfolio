@@ -19,7 +19,7 @@ Army veteran working in corporate security at a satellite broadband company, mov
 | [SIEM Home Lab](siem-home-lab) | Splunk on an Active Directory domain controller with three detections mapped to MITRE ATT&CK: brute force (T1110), account creation (T1136) and privileged group changes (T1098). Brute force alert validated with live triggered events. | Splunk, SPL, Windows Server 2022, Active Directory | Complete |
 | [Security Scripts](https://github.com/clowe-security/security-scripts) | Python SSH brute-force login detector that parses auth logs, with unit tests. | Python | Complete |
 | [IT and Security Operations Playbook](it-security-playbook) | Seven labs on an AD domain: Nmap exposure scanning, Wireshark traffic analysis, AD and Group Policy IAM, GPG encryption, a ransomware tabletop on the NIST 800-61 lifecycle, and a risk register. | Nmap, Wireshark, GPG, Active Directory, Kali Linux | Complete |
-
+| [TLS and PKI Lab](https://github.com/clowe-security/tls-pki-lab) | Built a private CA with OpenSSL, issued certificates from CSRs, broke validation three ways (untrusted CA, hostname, expiry), compared TLS 1.3 and 1.2 in Wireshark, and demonstrated hashing, AES-GCM and ECDSA in Python. | OpenSSL, Wireshark, Python, curl | Complete |
 ---
 
 ## Certifications
