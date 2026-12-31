@@ -2,9 +2,9 @@
 
 ## Overview
 
-Seven applied labs covering IT support, networking, and security operations, run in a live home lab (Windows Server 2022 Active Directory domain, Kali Linux, GPG/SCP), documented with real findings and mapped to NIST controls and CompTIA A+/Network+/Security+ objectives.
+Seven applied labs covering IT support, networking, and security operations, built around a home lab (Windows Server 2022 Active Directory domain) and mapped to NIST controls and CompTIA A+/Network+/Security+ objectives.
 
-The goal was to show enterprise-relevant IT and security skill through documented lab evidence, not just theory.
+Labs 1, 2, 4 and 5 were hands-on, with screenshots in the lab book. Lab 3 documents a recovery procedure, Lab 6 is a tabletop exercise, and Lab 7 is a written risk assessment.
 
 ---
 
@@ -14,16 +14,16 @@ The goal was to show enterprise-relevant IT and security skill through documente
 |---|---|
 | Domain Controller | Windows Server 2022 Standard – LAB-DC01.lab.local |
 | Domain | Active Directory – lab.local |
-| Attack / Analysis Platform | Kali Linux |
+| Analysis Platform | macOS Terminal |
 | Virtualization | VMware Fusion |
-| Tooling | Nmap, Wireshark, GPG, SCP, AD Users & Computers, Group Policy Management |
+| Tooling | Nmap, Wireshark, GPG, AD Users & Computers, Group Policy Management |
 
 ---
 
 ## Labs Completed
 
 ### Lab 1 – Network Discovery and Exposure Analysis (Nmap)
-**Tools:** Kali Linux, Nmap | **NIST:** ID.AM, ID.RA | RA-5, CM-7
+**Tools:** Nmap, macOS Terminal | **NIST:** ID.AM, ID.RA | RA-5, CM-7
 
 Host discovery, TCP SYN scans, service enumeration, and OS detection against the lab network, to identify exposed services and their attack surface.
 
@@ -38,14 +38,14 @@ nmap -O 192.168.x.x              # OS fingerprinting
 ### Lab 2 – Packet Capture and Traffic Analysis (Wireshark)
 **Tools:** Wireshark | **NIST:** PR.DS, DE.CM | SC-8
 
-Captured live network traffic and filtered for unencrypted HTTP sessions and DNS queries, to show the risk of cleartext data in transit and the case for enforcing TLS.
+Captured live network traffic and filtered for unencrypted HTTP sessions, to show the risk of cleartext data in transit and the case for enforcing TLS.
 
 ---
 
 ### Lab 3 – Endpoint Troubleshooting and OS Recovery
 **Tools:** Windows Recovery Environment, Windows Server 2022 | **NIST:** PR.IP, RC.RP | CP-10, SI-7
 
-Disk integrity checks and boot record repair, documenting the recovery procedure for a corrupted boot sector.
+Documents the recovery procedure for a corrupted boot sector: disk integrity checks and boot record repair. No real corruption was present.
 
 ```cmd
 sfc /scannow
@@ -72,15 +72,15 @@ A full AD DS deployment: server preparation, domain promotion, OU structure, use
 
 ---
 
-### Lab 5 – Encryption at Rest and In Transit
-**Tools:** GPG, SCP (Kali Linux) | **NIST:** PR.DS | SC-12, SC-13, SC-28
+### Lab 5 – Encryption at Rest (GPG)
+**Tools:** GPG, macOS Terminal | **NIST:** PR.DS | SC-12, SC-13, SC-28
 
-Encrypted files at rest using GPG key pairs and transferred data over SCP/SSH, replacing insecure methods like FTP or HTTP with encrypted alternatives.
+Generated an RSA key pair, encrypted a file at rest with the public key, and decrypted it with the private key.
 
 ```bash
 gpg --gen-key
 gpg --output file.gpg --encrypt --recipient user@lab.local file.txt
-scp file.txt user@192.168.x.x:/destination/
+gpg --output decrypted.txt --decrypt file.gpg
 ```
 
 ---
@@ -106,9 +106,8 @@ Translated the technical findings from Labs 1–6 into a business risk register 
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| RDP exposed externally | High | High | Restrict to VPN/jump host |
 | HTTP in use (unencrypted) | Medium | Medium | Enforce TLS |
-| Weak password policy | Medium | High | GPO: 12+ char + MFA |
+| Weak password policy | Medium | High | GPO: 12+ characters (done). MFA planned |
 | No centralized logging | High | High | Deploy SIEM |
 | No EDR coverage | Medium | High | Evaluate EDR solution |
 
@@ -116,7 +115,7 @@ Translated the technical findings from Labs 1–6 into a business risk register 
 
 ## ITIL 4 Integration
 
-Service management principles run through the playbook: Service Value Chain mapping, key practice documentation (Incident Management, Problem Management, Change Enablement), and ITIL artifacts including a Change Record Template and Continual Improvement Register.
+Service management principles run through the playbook: Service Value Chain mapping and a Continual Improvement Register.
 
 ---
 

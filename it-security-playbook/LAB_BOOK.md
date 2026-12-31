@@ -7,9 +7,9 @@ Applied Labs and Operational Knowledge
 | Certifications | CompTIA A+, Network+, Security+, Project+, CySA+ | ITIL 4 Foundation |
 | Focus Areas | IT Operations, SOC Support, IAM, GRC, Encryption |
 | Lab Environment | Windows Server 2022 (VMware Fusion), macOS Terminal, Active Directory lab.local |
-| Document Version | 3.1 |
+| Document Version | 3.2 |
 
-This playbook covers applied technical work across IT support, networking, security operations, identity and access management, encryption, and incident response. All seven labs were run in a live environment with documented evidence.
+This playbook covers applied technical work across IT support, networking, security operations, identity and access management, encryption, and incident response. Labs 1, 2, 4 and 5 were hands-on, with screenshots. Lab 3 documents a recovery procedure, Lab 6 is a tabletop exercise, and Lab 7 is a written risk assessment.
 
 # Lab 1 – Network Discovery and Exposure Analysis (Nmap)
 
@@ -37,7 +37,7 @@ Result: 1 live host discovered at 192.168.16.1
 
 ![](media/image2.png)
 
-*Figure 1.2 – Host discovery scan: nmap -sn 192.168.16.0/24 identifies 1 live host on the lab subnet in 22.03 seconds*
+*Figure 1.2 – Host discovery scan: nmap -sn 192.168.16.0/24 identifies 1 live host on the lab subnet in 22.03 seconds. The ping sweep did not find the domain controller (192.168.16.132), which only showed up when scanned directly. A sweep like this can miss filtered hosts.*
 
 ## Scan 2 – TCP SYN Scan with Service Detection
 
@@ -50,14 +50,18 @@ Open ports discovered:
 139/tcp - NetBIOS-SSN
 389/tcp - LDAP (Domain: lab.local)
 445/tcp - Microsoft-DS (SMB)
+464/tcp - Kerberos password change
+593/tcp - RPC over HTTP
+636/tcp - LDAPS (tcpwrapped)
 3268/tcp - Global Catalog LDAP
+3269/tcp - Global Catalog LDAPS (tcpwrapped)
 5985/tcp - WinRM (HTTP API)
 Host: LAB-DC01 | OS: Windows | MAC: 00:0C:29:70:0C:54 (VMware)
 ```
 
 ![](media/image3.png)
 
-*Figure 1.3 – Service detection scan: 11 open ports identified on LAB-DC01 including Kerberos (88), LDAP (389), SMB (445), and Global Catalog (3268/3269), confirming the Active Directory domain controller role*
+*Figure 1.3 – Service detection scan: 12 open ports identified on LAB-DC01 including Kerberos (88), LDAP (389), SMB (445), and Global Catalog (3268/3269), confirming the Active Directory domain controller role*
 
 ## Scan 3 – OS Detection
 
@@ -72,7 +76,7 @@ Network Distance: 1 hop
 
 ![](media/image4.png)
 
-*Figure 1.4 – OS detection scan: target identified as Microsoft Windows Server 2022 at 97% confidence. Network distance of 1 hop confirms direct local network access.*
+*Figure 1.4 – OS detection scan: best guess is Microsoft Windows Server 2022 at 97% confidence. Nmap found no exact match and warned the result may be unreliable. Network distance of 1 hop confirms direct local network access.*
 
 ## Security Findings
 
@@ -257,7 +261,7 @@ Security groups were created in each OU and users assigned to enforce role-based
 | NIST SP 800-53 | AC-6 | Least Privilege – HD_ReadOnly group restricts access to minimum necessary permissions |
 | NIST SP 800-53 | IA-5 | Authenticator Management – password complexity and rotation enforced via GPO |
 
-# Lab 5 – Encryption at Rest and In Transit (GPG)
+# Lab 5 – Encryption at Rest (GPG)
 
 **Objective:** Protect sensitive data using asymmetric encryption at rest.
 
@@ -370,13 +374,12 @@ The risk register below consolidates findings from Labs 1 through 6 into a gover
 
 | Risk | Likelihood | Impact | Current Control | Mitigation | Owner |
 |---|---|---|---|---|---|
-| RDP (3389) exposed externally | High | High | None | Restrict to VPN/jump host only | IT Ops |
 | LDAP (389) unencrypted | High | High | None | Enforce LDAPS (636), disable plain LDAP | IAM Team |
 | SMB (445) exposed on DC | High | High | Network segmentation | Restrict via firewall to authorized hosts | IT Ops |
 | HTTP traffic unencrypted | Medium | Medium | None | Enforce TLS, implement HSTS | IT Ops |
 | No endpoint EDR | Medium | High | Windows Defender | Evaluate and deploy EDR solution | Security Ops |
 | No centralized SIEM | High | High | Windows Event Logs local | Deploy SIEM, forward all logs | Security Ops |
-| Weak password policy (pre-GPO) | Medium | High | None | GPO enforced: 12+ char + MFA | IAM Team |
+| Weak password policy (pre-GPO) | Medium | High | None | GPO enforced: 12+ characters. MFA planned, not implemented | IAM Team |
 | Undetected lateral movement | Medium | High | Subnet segmentation | Deploy NACLs, implement EDR | Security Ops |
 
 **NIST Alignment**
@@ -418,11 +421,11 @@ ITIL 4 service management principles run through this playbook to keep technical
 |---|---|
 | NIST CSF | Security risk management across all five functions: Identify, Protect, Detect, Respond, Recover |
 | NIST SP 800-53 | Specific control references per lab: AC, AU, CA, CM, CP, IA, IR, PM, RA, SC, SI controls |
-| ITIL 4 | Service management governance, SVS mapping, change records, continual improvement register |
+| ITIL 4 | Service management governance, SVS mapping, continual improvement register |
 | MITRE ATT&CK | Threat context for Lab 1 findings, T1046 (Network Service Scanning), T1110 (Brute Force) |
 | CIS Controls | Lab 4 password/lockout policy aligns to CIS Control 5 (Account Management) |
 | CompTIA A+ / N+ / S+ | Technical execution competencies demonstrated through live lab evidence |
 
 **Playbook Completion Statement**
 
-*All seven labs were run in a live environment and documented with real evidence: network scans, packet captures, encryption operations, Active Directory configuration, and incident response procedures, all supported by screenshots and command output.*
+*Labs 1, 2, 4 and 5 (network scanning, packet capture, Active Directory and GPG encryption) were run hands-on and are supported by screenshots and command output. Lab 3 is a documented recovery procedure with no real failure behind it, Lab 6 is a tabletop exercise, and Lab 7 is a written risk assessment.*
