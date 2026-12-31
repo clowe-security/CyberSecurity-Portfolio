@@ -8,10 +8,10 @@ Splunk Enterprise – Threat Detection & Alert Engineering
 | Log Source | Windows Server 2022 – Active Directory Domain Controller (LAB-DC01.lab.local) |
 | Detection Rules | 3 custom alerts – Brute Force, New User Account, Privileged Group Change |
 | Framework Alignment | NIST CSF · NIST SP 800-53 · MITRE ATT&CK |
-| Validation | Live triggered alerts confirmed in Splunk Activity log |
-| Document Version | 1.1 |
+| Validation | Brute force alert fired live. The other two searches matched past events; their alerts were not fired in a test |
+| Document Version | 1.2 |
 
-This lab book covers building a functional home SIEM environment. All detections use real Windows Security event logs from an Active Directory domain controller, tested against live simulations and validated through Splunk's triggered alerts pipeline.
+This lab book covers building a functional home SIEM environment. All detections use real Windows Security event logs from an Active Directory domain controller. The brute force alert was tested with a live simulation. The account creation and group change searches were checked against events already in the log.
 
 ## Overview & Lab Architecture
 
@@ -23,7 +23,7 @@ Using Splunk Enterprise installed directly on an Active Directory domain control
 | Log Source | Windows Security Event Log | WinEventLog:Security, ingested via local event log collection |
 | Domain | Active Directory – lab.local | Domain controller LAB-DC01 generating authentication and IAM events |
 | Detection Rules | 3 SPL-based alerts | Brute Force, New User Account, Privileged Group Membership Change |
-| Validation | Live triggered alerts | Real-time alerts confirmed firing in Splunk Activity log |
+| Validation | Triggered alerts and historical searches | Brute force alert confirmed firing in the Splunk Activity log; the other two confirmed by search only |
 
 **Why these detections:** failed logon monitoring covers credential-based attacks (MITRE T1110), account creation monitoring covers persistence (T1136), and group membership monitoring covers privilege escalation (T1098). All three are among the highest-frequency alert categories in enterprise SOC environments.
 
@@ -92,15 +92,19 @@ index=main source="WinEventLog:Security" EventCode=4625
 | sort -count
 ```
 
-This groups failed logons by account and source IP and surfaces anything with 5+ failures as a priority investigation target. It's not compatible with real-time per-result alerting (see Lessons Learned below), which is why the live alert itself uses the simpler per-event query above and this one stays a manual/scheduled search.
+This is meant to group failed logons by account and source IP and surface anything with 5+ failures as a priority investigation target.
+
+**Known issue:** as written, this search returned no rows. Figure 2.1 shows 7 matching events but `Statistics (0)`. The likely cause is `IpAddress`, which does not appear in the extracted field list for this log format, and `stats` drops events that are missing a field it groups by. The next step is to group by `Source_Network_Address` instead. That change has not been tested, because the lab is no longer running.
+
+An aggregate search also doesn't suit real-time per-result alerting (see Lessons Learned below), which is why the live alert itself uses the simpler per-event query above and this one stays a manual/scheduled search.
 
 ### Test & Validation
 
-A controlled brute force simulation entered incorrect credentials for the domain account jsmith multiple times from the LAB-DC01 console. This generated 7 EventCode 4625 events within seconds, confirming the detection pipeline was capturing failed authentication activity from the domain controller.
+A controlled brute force simulation entered incorrect credentials for the domain account jsmith multiple times from the LAB-DC01 console. The search returned 7 EventCode 4625 events for March 2026, most of them from the March 24 test, confirming Splunk was capturing failed logons from the domain controller. A second test on April 1 fired the live alert (Figure 5.2).
 
 ![](media/image2.jpg)
 
-*Figure 2.1 – Brute force detection results: 7 EventCode 4625 failed logon events captured from LAB-DC01.lab.local during the controlled simulation. Event fields include Account_Name, ComputerName, and Failure_Reason.*
+*Figure 2.1 – Brute force detection results: 7 EventCode 4625 failed logon events from LAB-DC01.lab.local in March 2026. The Statistics tab shows 0 rows, so the threshold part of the search did not work (see Known issue above). Event fields include Account_Name, ComputerName, and Failure_Reason.*
 
 ### Alert Configuration
 
@@ -240,17 +244,17 @@ detect potential privilege escalation via group manipulation.
 
 ## Alert Summary & Live Validation
 
-### All Three Alerts – Active and Enabled
+### All Three Alerts – Saved and Enabled
 
-The Splunk Alerts dashboard confirms all three detection rules are saved, enabled, and running in real-time mode.
+The Splunk Alerts dashboard shows all three detection rules saved and enabled. The schedule times date this screenshot to about March 25, 2026, when Brute Force and New User Account Created still had scheduled run times. The brute force alert was changed to real-time before the April 1 test.
 
 ![](media/image5.jpg)
 
-*Figure 5.1 – Splunk Alerts dashboard: all 3 detection rules confirmed active, Brute Force - Multiple Failed Logons, New User Account Created, and Privileged Group Membership Change. Status: Enabled for all.*
+*Figure 5.1 – Splunk Alerts dashboard: all 3 detection rules enabled: Brute Force - Multiple Failed Logons, New User Account Created, and Privileged Group Membership Change. Status: Enabled for all.*
 
 ### Live Triggered Alerts – End-to-End Validation
 
-To confirm the full pipeline was operational, a controlled brute force simulation ran against domain account jsmith. The Brute Force alert fired 4 times in real time within seconds, one triggered alert per failed logon attempt. All alerts correctly reported Critical severity and Per Result mode, confirming the pipeline works from Windows event generation through Splunk indexing to alert firing.
+To test the full pipeline, a controlled brute force simulation ran against domain account jsmith on April 1, 2026. The Brute Force alert fired 4 times in real time within seconds, one triggered alert per failed logon attempt. All four reported Critical severity and Per Result mode, confirming the path from Windows event to Splunk index to alert for this one rule. The other two alerts were not triggered in a test.
 
 ![](media/image1.jpg)
 
@@ -259,8 +263,8 @@ To confirm the full pipeline was operational, a controlled brute force simulatio
 | Alert | Trigger Event | Mode | Severity | Validated |
 |---|---|---|---|---|
 | Brute Force - Multiple Failed Logons | EventCode 4625 – failed domain logon | Real-time / Per Result | Critical | 4 live triggers confirmed |
-| New User Account Created | EventCode 4720 – AD account creation | Real-time / Per Result | High | 5 historical events captured |
-| Privileged Group Membership Change | EventCode 4728/4732/4756 – group modification | Real-time / Per Result | High | 22 historical events captured |
+| New User Account Created | EventCode 4720 – AD account creation | Real-time / Per Result | High | Search only: 5 past events matched, alert not fired |
+| Privileged Group Membership Change | EventCode 4728/4732/4756 – group modification | Real-time / Per Result | High | Search only: 22 past events matched, alert not fired |
 
 ## Framework Alignment Summary
 
@@ -281,18 +285,18 @@ To confirm the full pipeline was operational, a controlled brute force simulatio
 | AC-7 | Unsuccessful Logon Attempts | Failed logons alerted in real time with full account attribution |
 | AU-2 | Audit Events | Windows Security log ingested as the primary audit source |
 | AU-6 | Audit Review | Automated alerting replaces manual log review for high-risk events |
-| SI-4 | System Monitoring | Continuous real-time SIEM monitoring across all three detection categories |
-| CA-7 | Continuous Monitoring | Live triggered alerts confirm ongoing detection capability |
+| SI-4 | System Monitoring | Security log monitored in Splunk, with alerts configured for all three detection categories |
+| CA-7 | Continuous Monitoring | Brute force alert confirmed with live triggers |
 
 ## Lessons Learned & Analyst Notes
 
 | Observation | Impact | Recommendation |
 |---|---|---|
 | Splunk scheduled alerts don't fire instantly | Initial testing showed no triggered alerts because the hourly schedule hadn't run yet | Use real-time alerts for high-severity detections; save scheduled alerts for aggregation rules that need a time window |
-| Stats-based SPL doesn't work with real-time per-result mode | A `count >= 5` threshold never fired, because real-time mode evaluates individual events, not aggregates | Use a simple event-match query for the real-time alert itself; keep aggregation logic in a separate investigation search or dashboard |
+| The `count >= 5` threshold alert never fired | Two problems: per-result real-time mode evaluates individual events, not totals, and the search itself returned no rows, likely because it grouped by a field this log format doesn't have | Run the search by hand and confirm it returns rows before saving it as an alert. Use a simple event match for real-time alerts and keep aggregation in a separate search |
 | Domain controller logs are high-value from day one | Authentication, IAM, and group events were already present before any simulation | In enterprise environments, prioritize DC log ingestion as the first SIEM data source; it gives the broadest visibility for the least configuration |
 | Alert severity calibration matters | Setting all three alerts to High or Critical makes sure they surface prominently | Map severity to business impact: failed logons are Critical, account creation and group changes are High, matching real SOC triage priorities |
 
 **Lab Completion Statement**
 
-*This SIEM home lab covers environment setup, log ingestion, detection engineering, alert configuration, and live validation. All three detection rules are operational and confirmed firing against real Windows Security events from a live Active Directory environment.*
+*This SIEM home lab covers environment setup, log ingestion, detection engineering, and alert configuration. The brute force alert was confirmed firing live. The account creation and group change searches matched real events, but their alerts were not fired in a test. The lab is not currently running.*
